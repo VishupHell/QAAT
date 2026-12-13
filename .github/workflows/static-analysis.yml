@@ -39,26 +39,26 @@ jobs:
           pip install -r requirements-dev.txt
 
       # ---- Цепочка проверок: строго по порядку, падение шага останавливает цепочку
-      - name: 1. black
+      - name: black
         run: python ci/report.py run "1. black (форматирование)" -- black --check --diff src tests
 
-      - name: 2. flake8
+      - name: flake8
         run: python ci/report.py run "2. flake8 (стиль и базовые ошибки)" -- flake8 src --extend-ignore=CCR001
 
-      - name: 3. flake8-cognitive-complexity
+      - name: flake8-cognitive-complexity
         run: python ci/report.py run "3. flake8-cognitive-complexity" -- flake8 src --select=CCR001 --max-cognitive-complexity=7
 
-      - name: 4. pyrefly
+      - name: pyrefly
         run: python ci/report.py run "4. pyrefly (типизация)" -- pyrefly check
 
-      - name: 5. vulture
-        run: python ci/report.py run "5. vulture (мёртвый код, src)" -- vulture src
+      - name: vulture
+        run: python ci/report.py run "5. vulture (мёртвый код, src)" -- vulture src vulture_whitelist.py
 
-      - name: 6. bandit
+      - name: bandit
         run: python ci/report.py run "6. bandit (уязвимости, src)" -- bandit -r src
 
       - name: Extra - vulture on tests
-        run: python ci/report.py run "Доп. — vulture (tests)" -- vulture tests
+        run: python ci/report.py run "Доп. — vulture (tests)" -- vulture tests vulture_whitelist.py
 
       - name: Extra - bandit on tests
         run: python ci/report.py run "Доп. — bandit (tests)" -- bandit -r tests

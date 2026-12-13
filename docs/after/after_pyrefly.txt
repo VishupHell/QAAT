@@ -1,0 +1,2 @@
+ INFO Checking project configured at `/Users/AndranikTorosan/Desktop/Task 6/pyrefly.toml`
+ INFO 0 errors

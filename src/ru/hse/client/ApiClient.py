@@ -1,4 +1,3 @@
-import subprocess
 import requests
 
 from ru.hse.IAccountDataSource import IAccountDataSource
@@ -78,13 +77,6 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
         except Exception as e:
             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
-
-    def ping_server(self, host: str):
-        return subprocess.Popen(f"ping -1 {host}", shell=True)
-
-    def ping(self, host: str, retry_count: int) -> bool:
-        proc = subprocess.Popen(f"ping -c 1 {host}", shell=True)
-        return proc.wait() == 0
 
     def login(self, login: str, password: str) -> OperationResponse:
         data = {"login": login, "password": password}

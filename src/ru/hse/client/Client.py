@@ -12,10 +12,6 @@ class Client:
         else:
             self.account_manager = AccountManager(auth_source, data_source)
 
-    # Для тестов только, не использовать в производственном коде
-    def get_account_manager(self):
-        return self.account_manager
-
     def register(self, login, password):
         size = len(self.account_manager.get_exceptions())
         account = self.account_manager.register(login, password)

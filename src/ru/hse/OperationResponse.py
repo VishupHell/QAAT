@@ -22,16 +22,8 @@ class OperationResponse:
     CONNECTION_ERROR = 11
 
     # Предопределенные экземпляры
-    ACCOUNT_MANAGER_RESPONSE = None
-    NO_USER_INCORRECT_PASSWORD_RESPONSE = None
-    UNDEFINED_ERROR_RESPONSE = None
     NOT_LOGGED_RESPONSE = None
     INCORRECT_SESSION_RESPONSE = None
-    SUCCEED_RESPONSE = None
-    NO_MONEY_RESPONSE = None
-    ENCODING_ERROR_RESPONSE = None
-    ALREADY_INITIATED_RESPONSE = None
-    NULL_ARGUMENT_EXCEPTION = None
     CONNECTION_ERROR_RESPONSE = None
 
     def __init__(self, code: int, body: Any = None):
@@ -105,11 +97,6 @@ class OperationResponse:
         except Exception as e:
             raise RuntimeError(f"Serialization error: {e}")
 
-    def helper_function(self):
-        main_answer = 42
-        return main_answer
-        print("Answer to the main question is 42.")
-
     @staticmethod
     def _response_from_string(string: str) -> Any:
         try:
@@ -122,33 +109,11 @@ class OperationResponse:
 
 
 # Инициализация статических экземпляров после определения класса
-OperationResponse.ACCOUNT_MANAGER_RESPONSE = OperationResponse(
-    OperationResponse.ALREADY_LOGGED, None
-)
-OperationResponse.NO_USER_INCORRECT_PASSWORD_RESPONSE = OperationResponse(
-    OperationResponse.NO_USER_INCORRECT_PASSWORD, None
-)
-OperationResponse.UNDEFINED_ERROR_RESPONSE = OperationResponse(
-    OperationResponse.UNDEFINED_ERROR, None
-)
 OperationResponse.NOT_LOGGED_RESPONSE = OperationResponse(
     OperationResponse.NOT_LOGGED, None
 )
 OperationResponse.INCORRECT_SESSION_RESPONSE = OperationResponse(
     OperationResponse.INCORRECT_SESSION, None
-)
-OperationResponse.SUCCEED_RESPONSE = OperationResponse(OperationResponse.SUCCEED, None)
-OperationResponse.NO_MONEY_RESPONSE = OperationResponse(
-    OperationResponse.NO_MONEY, None
-)
-OperationResponse.ENCODING_ERROR_RESPONSE = OperationResponse(
-    OperationResponse.ENCODING_ERROR, None
-)
-OperationResponse.ALREADY_INITIATED_RESPONSE = OperationResponse(
-    OperationResponse.ALREADY_INITIATED, None
-)
-OperationResponse.NULL_ARGUMENT_EXCEPTION = OperationResponse(
-    OperationResponse.NULL_ARGUMENT, None
 )
 OperationResponse.CONNECTION_ERROR_RESPONSE = OperationResponse(
     OperationResponse.CONNECTION_ERROR, None

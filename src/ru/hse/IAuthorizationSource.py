@@ -15,7 +15,3 @@ class IAuthorizationSource(ABC):
     @abstractmethod
     def logout(self, login: str, active_session: int) -> OperationResponse:
         pass
-
-    @abstractmethod
-    def ping(self, host: str, retry_count: int) -> bool:
-        pass

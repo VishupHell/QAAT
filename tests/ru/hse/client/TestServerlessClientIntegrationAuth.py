@@ -4,7 +4,6 @@ from unittest import mock
 from ru.hse.OperationException import OperationException
 from ru.hse.Account import Account
 from ru.hse.OperationResponse import OperationResponse
-from ru.hse.client.AccountManager import AccountManager
 from ru.hse.client.Client import Client
 from ru.hse.IAuthorizationSource import IAuthorizationSource
 from ru.hse.IAccountDataSource import IAccountDataSource
@@ -19,7 +18,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
 
         # record
@@ -51,7 +49,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
 
         # record
@@ -77,7 +74,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
 
         # record
@@ -108,7 +104,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
 
         # record
@@ -140,7 +135,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
 
         # record
@@ -175,12 +169,10 @@ class TestServerlessClientIntegrationAuth:
     def test_client_logout_not_logged_local(self):
         # arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
         client = Client(self.auth_source, self.data_source)
         a = Account(correct_login)  # white box :(
-        a.activeSession = session_id
+        a.active_session = session_id
         a.init_data_storage(self.data_source)
 
         # act
@@ -201,7 +193,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
 
         # record
@@ -233,7 +224,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
 
         # record
@@ -265,9 +255,6 @@ class TestServerlessClientIntegrationAuth:
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(
-            correct_password
-        )  # Предположим, что метод get_encoded_password имитирован или существует в классе (используется как есть)
         session_id = 1
 
         # record
