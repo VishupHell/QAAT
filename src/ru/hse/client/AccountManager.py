@@ -21,8 +21,8 @@ class AccountManager:
         self.init(serv, server_accounts_data)
 
     @staticmethod
-    def get_encoded_password(password: str = "") -> Optional[str]:
-        return f"encoded_{password}" if password else None
+    def get_encoded_password(password: str = "") -> str:
+        return f"encoded_{password}"
 
     def init(self, auth_source: IAuthorizationSource, data_source: IAccountDataSource):
         if self.server_auth_data or self.server_accounts_data:
@@ -55,7 +55,7 @@ class AccountManager:
                 )
                 return None
 
-            hashed = self.get_encoded_password(password)
+            hashed: str = self.get_encoded_password(password)
             response = self.call_register(login, hashed)
             if response.code == OperationResponse.SUCCEED:
                 account = response.body
@@ -73,7 +73,9 @@ class AccountManager:
                     case _:
                         self.register_exception(
                             OperationException(
-                                OperationResponse.INCORRECT_RESPONSE, response
+                                OperationResponse(
+                                    OperationResponse.INCORRECT_RESPONSE, response
+                                )
                             )
                         )
             return None
@@ -119,7 +121,9 @@ class AccountManager:
                     case _:
                         self.register_exception(
                             OperationException(
-                                OperationResponse.INCORRECT_RESPONSE, response
+                                OperationResponse(
+                                    OperationResponse.INCORRECT_RESPONSE, response
+                                )
                             )
                         )
             return None
@@ -179,11 +183,10 @@ class AccountManager:
 
     def call_logout(self, account: Account) -> OperationResponse:
         assert self.server_auth_data is not None
-        if not account.get_active_session():
+        active_session = account.get_active_session()
+        if active_session is None:
             return OperationResponse(code=OperationResponse.NOT_LOGGED)
-        response = self.server_auth_data.logout(
-            account.get_login(), account.get_active_session()
-        )
+        response = self.server_auth_data.logout(account.get_login(), active_session)
         match response.code:
             case (
                 OperationResponse.SUCCEED
@@ -229,7 +232,9 @@ class AccountManager:
                 case _:
                     self.register_exception(
                         OperationException(
-                            code=OperationResponse.INCORRECT_RESPONSE, body=response
+                            OperationResponse(
+                                OperationResponse.INCORRECT_RESPONSE, response
+                            )
                         )
                     )
         return False

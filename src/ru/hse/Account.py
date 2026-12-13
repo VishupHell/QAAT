@@ -9,7 +9,7 @@ class Account:
     def __init__(self, login):
         self.storage: "Optional[IAccountDataSource]" = None
         self.login = login
-        self._private_key = [None] * 256
+        self._private_key: list[str | None] = [None] * 256
         self.active_session = None
 
         r = random.Random(hash(login))
@@ -23,9 +23,10 @@ class Account:
         return self.active_session
 
     def withdraw(self, amount):
-        response = self.__check_status()
-        if response:
-            return response
+        if self.storage is None:
+            return OperationResponse.CONNECTION_ERROR_RESPONSE
+        if self.active_session is None:
+            return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.withdraw(self.login, self.active_session, amount)
         response2 = self.__check_response(response)
@@ -40,9 +41,10 @@ class Account:
         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
 
     def deposit(self, amount):
-        response = self.__check_status()
-        if response:
-            return response
+        if self.storage is None:
+            return OperationResponse.CONNECTION_ERROR_RESPONSE
+        if self.active_session is None:
+            return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.deposit(self.login, self.active_session, amount)
         response2 = self.__check_response(response)
@@ -52,9 +54,10 @@ class Account:
         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
 
     def get_balance(self):
-        response = self.__check_status()
-        if response:
-            return response
+        if self.storage is None:
+            return OperationResponse.CONNECTION_ERROR_RESPONSE
+        if self.active_session is None:
+            return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.get_balance(self.login, self.active_session)
         response2 = self.__check_response(response)
@@ -67,13 +70,6 @@ class Account:
 
     def init_data_storage(self, accounts_data):
         self.storage = accounts_data
-
-    def __check_status(self):
-        if self.storage is None:
-            return OperationResponse.CONNECTION_ERROR_RESPONSE
-        if self.active_session is None:
-            return OperationResponse.NOT_LOGGED_RESPONSE
-        return None
 
     def __check_response(self, response):
         if response.code == OperationResponse.CONNECTION_ERROR:

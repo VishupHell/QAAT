@@ -1,6 +1,5 @@
 import subprocess
 import requests
-import time
 
 from ru.hse.IAccountDataSource import IAccountDataSource
 from ru.hse.IAuthorizationSource import IAuthorizationSource
@@ -24,14 +23,17 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
             response.raise_for_status()
             return OperationResponse.from_string(response.text)
         except requests.exceptions.Timeout:
-            time.sleep("5")
+            return OperationResponse(
+                OperationResponse.CONNECTION_ERROR, "Request timed out"
+            )
+
         except requests.ConnectionError as ce:
             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
         except Exception as e:
             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
 
-    def deposit(self, login, session, amount):
-        json_body = {"login": login, "session": session, "amount": amount}
+    def deposit(self, login, session, balance):
+        json_body = {"login": login, "session": session, "amount": balance}
         headers = {"Content-Type": "application/json"}
         try:
             response = requests.post(

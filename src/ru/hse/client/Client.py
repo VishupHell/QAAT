@@ -20,7 +20,7 @@ class Client:
         size = len(self.account_manager.get_exceptions())
         account = self.account_manager.register(login, password)
         if account is None:
-            exs = self.account_manager.get_exceptions()[size:]
+            exs = list(self.account_manager.get_exceptions())[size:]
             for oe in exs:
                 if oe.response.code in [
                     OperationResponse.NULL_ARGUMENT,
@@ -37,7 +37,7 @@ class Client:
         size = len(self.account_manager.get_exceptions())
         account = self.account_manager.login(login, password)
         if account is None:
-            exs = self.account_manager.get_exceptions()[size:]
+            exs = list(self.account_manager.get_exceptions())[size:]
             for oe in exs:
                 if oe.response.code in [
                     OperationResponse.NULL_ARGUMENT,
@@ -55,7 +55,7 @@ class Client:
         size = len(self.account_manager.get_exceptions())
         result = self.account_manager.logout(account)
         if not result:
-            exs = self.account_manager.get_exceptions()[size:]
+            exs = list(self.account_manager.get_exceptions())[size:]
             for oe in exs:
                 if oe.response.code in [
                     OperationResponse.UNDEFINED_ERROR,
