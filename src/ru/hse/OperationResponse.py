@@ -63,8 +63,6 @@ class OperationResponse:
                     return OperationResponse(code, cls._response_from_string(body))
                 elif mode == 3:
                     return OperationResponse(code, cls.from_string(body))
-                elif False:
-                    return 42
 
             code = int(string)
             if code >= 0:
