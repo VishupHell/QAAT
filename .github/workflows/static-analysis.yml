@@ -1,0 +1,89 @@
+name: Static analysis
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static-analysis:
+    name: Static analysis chain + unit tests
+    runs-on: ubuntu-latest
+    env:
+      REPORT_DIR: reports
+      REPORT_FILE: static-analysis-report.md
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Set up Java (server for system tests)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install project dependencies and analyzers
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      # ---- Цепочка проверок: строго по порядку, падение шага останавливает цепочку
+      - name: 1. black
+        run: python ci/report.py run "1. black (форматирование)" -- black --check --diff src tests
+
+      - name: 2. flake8
+        run: python ci/report.py run "2. flake8 (стиль и базовые ошибки)" -- flake8 src --extend-ignore=CCR001
+
+      - name: 3. flake8-cognitive-complexity
+        run: python ci/report.py run "3. flake8-cognitive-complexity" -- flake8 src --select=CCR001 --max-cognitive-complexity=7
+
+      - name: 4. pyrefly
+        run: python ci/report.py run "4. pyrefly (типизация)" -- pyrefly check
+
+      - name: 5. vulture
+        run: python ci/report.py run "5. vulture (мёртвый код, src)" -- vulture src
+
+      - name: 6. bandit
+        run: python ci/report.py run "6. bandit (уязвимости, src)" -- bandit -r src
+
+      - name: Extra - vulture on tests
+        run: python ci/report.py run "Доп.: vulture (tests)" -- vulture tests
+
+      - name: Extra - bandit on tests
+        run: python ci/report.py run "Доп.: bandit (tests)" -- bandit -r tests
+
+      - name: Unit tests (pytest)
+        run: python ci/report.py run "Unit-тесты (pytest)" -- pytest -v
+
+      - name: Re-run early checks (black + flake8) after all steps
+        run: python ci/report.py run "Повторно: black + flake8 после всех шагов" -- sh -c "black --check src tests && flake8 src --extend-ignore=CCR001"
+
+      # ---- Отчёт: формируется и при падении, чтобы было видно, где остановилась цепочка
+      - name: Build markdown report
+        if: always()
+        run: python ci/report.py finalize
+
+      - name: Publish report to job summary
+        if: always()
+        run: cat "$REPORT_FILE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: |
+            static-analysis-report.md
+            reports/
+          if-no-files-found: error

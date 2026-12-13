@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.idea/
+reports/
+static-analysis-report.md
+*.zip
+.DS_Store
+# runtime-БД тестового сервера (HSQLDB)
+server/accounts.*
