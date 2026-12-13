@@ -9,3 +9,6 @@ static-analysis-report.md
 .DS_Store
 # runtime-БД тестового сервера (HSQLDB)
 server/accounts.*
+
+# Скачанный артефакт CI (кладётся в архив для сдачи отдельно)
+ci-artifact/
