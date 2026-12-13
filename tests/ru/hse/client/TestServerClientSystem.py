@@ -1,33 +1,54 @@
 import os
 import shutil
-import time
 import socket
+import tempfile
+import time
 import uuid
+from pathlib import Path
+
 import pytest
+import requests
 
 # Тесту нужен subprocess, чтобы запустить локальный Java-сервер (см. фикстуру).
-from subprocess import Popen, PIPE, TimeoutExpired  # nosec B404
-from pathlib import Path
+from subprocess import PIPE, STDOUT, Popen, TimeoutExpired  # nosec B404
 
 from ru.hse.client.Client import Client
 
 
-def _wait_port(host: str, port: int, timeout_s: float = 10.0) -> None:
+def _free_port() -> int:
+    # Свободный порт выдаёт ОС: фиксированный 7000 может быть занят
+    # (на macOS его держит AirPlay Receiver).
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _wait_server(url: str, process: Popen, log, timeout_s: float = 20.0) -> None:
+    # Ждём ответа именно нашего сервера, а не просто открытого порта:
+    # корневой маршрут сервера отвечает "Server is online. ...".
     deadline = time.time() + timeout_s
     while time.time() < deadline:
+        if process.poll() is not None:
+            log.seek(0)
+            raise RuntimeError(
+                f"Server exited with code {process.returncode}:\n{log.read()}"
+            )
         try:
-            with socket.create_connection((host, port), timeout=0.3):
-                return
-        except OSError:
-            time.sleep(0.1)
-    raise RuntimeError(f"Server did not start on {host}:{port} within {timeout_s}s")
+            text = requests.get(url, timeout=1).text
+        except requests.RequestException:
+            text = ""
+        if "Server is online" in text:
+            return
+        time.sleep(0.2)
+    raise RuntimeError(f"Server did not answer on {url} within {timeout_s}s")
 
 
 class TestServerClientSystem:
-    @pytest.fixture(scope="module", autouse=True)
-    def server_for_tests(self):
+    @pytest.fixture(scope="class", autouse=True)
+    def server_for_tests(self, request):
         server_url = os.getenv("SERVER_URL")
         if server_url:
+            request.cls.server_url = server_url
             yield "external-server"
             return
 
@@ -43,16 +64,19 @@ class TestServerClientSystem:
 
         # Аргументы фиксированы (абсолютный путь к java и имя jar из репозитория),
         # shell не используется, внешний ввод в команду не попадает.
+        port = _free_port()
+        log = tempfile.TemporaryFile(mode="w+")
         process = Popen(  # nosec B603
-            [java, "-jar", jar_path.name],
+            [java, "-jar", jar_path.name, str(port)],
             cwd=str(server_dir),
             stdin=PIPE,
-            stdout=PIPE,
-            stderr=PIPE,
+            stdout=log,
+            stderr=STDOUT,
             text=True,
         )
 
-        _wait_port("127.0.0.1", 7000, timeout_s=12)
+        request.cls.server_url = f"http://127.0.0.1:{port}"
+        _wait_server(request.cls.server_url, process, log)
 
         yield "local-server"
 
@@ -73,26 +97,27 @@ class TestServerClientSystem:
             except TimeoutExpired:
                 process.kill()
                 process.wait()
+        log.close()
 
     def setup_method(self):
-        self.client = Client(os.getenv("SERVER_URL", "http://localhost:7000"), None)
+        self.client = Client(self.server_url, None)
 
     def test_client_register_success(self):
         # arrange
-        login = f"loginRegisterCorrect_{uuid.uuid4().hex}"
+        login = f"loginRegisterCorrect_{uuid.uuid4().hex[:16]}"
 
         # act
         account = self.client.register(login, "somePassword")
 
         # assert
         assert account is not None
-        assert account.active_session
+        assert account.active_session is not None
 
         self.client.logout(account)
 
     def test_client_login_success(self):
         # arrange
-        login = f"loginCorrectForRelogin_{uuid.uuid4().hex}"
+        login = f"loginCorrectForRelogin_{uuid.uuid4().hex[:16]}"
         account = self.client.register(login, "somePassword")
         self.client.logout(account)
 
@@ -101,6 +126,6 @@ class TestServerClientSystem:
 
         # assert
         assert account is not None
-        assert account.active_session
+        assert account.active_session is not None
 
         self.client.logout(account)
