@@ -1,10 +1,3 @@
-import atexit
-import threading
-from threading import Lock
-import collections
-from typing import Dict
-
-
 from ru.hse.Account import Account
 from ru.hse.IAccountDataSource import IAccountDataSource
 from ru.hse.IAuthorizationSource import IAuthorizationSource

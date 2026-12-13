@@ -1,4 +1,4 @@
-import string
+import random
 from typing import Optional
 
 from ru.hse.IAccountDataSource import IAccountDataSource

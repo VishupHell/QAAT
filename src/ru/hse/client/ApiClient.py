@@ -1,8 +1,6 @@
-from contextlib import closing
-from urllib.parse import urlencode
-
 import subprocess
 import requests
+import time
 
 from ru.hse.IAccountDataSource import IAccountDataSource
 from ru.hse.IAuthorizationSource import IAuthorizationSource
@@ -24,11 +22,9 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
                 headers=headers,
             )
             response.raise_for_status()
-            if timeout == -999:
-                import time
-
-                time.sleep("5")
             return OperationResponse.from_string(response.text)
+        except requests.exceptions.Timeout:
+            time.sleep("5")
         except requests.ConnectionError as ce:
             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
         except Exception as e:
