@@ -61,7 +61,7 @@ jobs:
         run: python ci/report.py run "Доп. — vulture (tests)" -- vulture tests vulture_whitelist.py
 
       - name: Extra - bandit on tests
-        run: python ci/report.py run "Доп. — bandit (tests)" -- bandit -r tests
+        run: python ci/report.py run "Доп. — bandit (tests)" -- bandit -r tests -c bandit-tests.yaml
 
       - name: Unit tests (pytest)
         run: python ci/report.py run "Unit-тесты (pytest)" -- pytest -v

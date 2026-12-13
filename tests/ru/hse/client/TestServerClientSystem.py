@@ -1,10 +1,13 @@
 import os
+import shutil
 import time
 import socket
+import uuid
 import pytest
-from subprocess import Popen, PIPE
+
+# Тесту нужен subprocess, чтобы запустить локальный Java-сервер (см. фикстуру).
+from subprocess import Popen, PIPE, TimeoutExpired  # nosec B404
 from pathlib import Path
-from random import randint
 
 from ru.hse.client.Client import Client
 
@@ -32,8 +35,16 @@ class TestServerClientSystem:
         server_dir = project_root / "server"
         jar_path = server_dir / "HomeTask04Java.jar"
 
-        process = Popen(
-            ["java", "-jar", jar_path.name],
+        java = shutil.which("java")
+        if java is None:
+            raise RuntimeError(
+                "java not found in PATH: it is required to run the server"
+            )
+
+        # Аргументы фиксированы (абсолютный путь к java и имя jar из репозитория),
+        # shell не используется, внешний ввод в команду не попадает.
+        process = Popen(  # nosec B603
+            [java, "-jar", jar_path.name],
             cwd=str(server_dir),
             stdin=PIPE,
             stdout=PIPE,
@@ -49,28 +60,26 @@ class TestServerClientSystem:
             if process.stdin:
                 process.stdin.write("stop\n")
                 process.stdin.flush()
-        except Exception:
+        except OSError:
+            # Сервер уже завершился и закрыл stdin: останавливать нечего.
             pass
 
         try:
             process.wait(timeout=5)
-        except Exception:
+        except TimeoutExpired:
+            process.terminate()
             try:
-                process.terminate()
                 process.wait(timeout=3)
-            except Exception:
-                try:
-                    process.kill()
-                except Exception:
-                    pass
+            except TimeoutExpired:
+                process.kill()
+                process.wait()
 
     def setup_method(self):
         self.client = Client(os.getenv("SERVER_URL", "http://localhost:7000"), None)
 
     def test_client_register_success(self):
         # arrange
-        rand_value = randint(0, 2000)
-        login = f"loginRegisterCorrect_{rand_value}"
+        login = f"loginRegisterCorrect_{uuid.uuid4().hex}"
 
         # act
         account = self.client.register(login, "somePassword")
@@ -83,8 +92,7 @@ class TestServerClientSystem:
 
     def test_client_login_success(self):
         # arrange
-        rand_value = randint(0, 2000)
-        login = f"loginCorrectForRelogin_{rand_value}"
+        login = f"loginCorrectForRelogin_{uuid.uuid4().hex}"
         account = self.client.register(login, "somePassword")
         self.client.logout(account)
 

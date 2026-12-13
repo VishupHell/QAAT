@@ -14,6 +14,6 @@ $R "pyrefly (типизация)" -- pyrefly check
 $R "vulture (мёртвый код, src)" -- vulture src vulture_whitelist.py
 $R "bandit (уязвимости, src)" -- bandit -r src
 $R "Доп. — vulture (tests)" -- vulture tests vulture_whitelist.py
-$R "Доп. — bandit (tests)" -- bandit -r tests
+$R "Доп. — bandit (tests)" -- bandit -r tests -c bandit-tests.yaml
 $R "Unit-тесты (pytest)" -- pytest -v ${PYTEST_ARGS:-}
 $R "Повторно — black + flake8 после всех шагов" -- sh -c "black --check src tests && flake8 src --extend-ignore=CCR001"

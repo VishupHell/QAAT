@@ -1,5 +1,4 @@
 import base64
-import pickle
 from typing import Any
 
 from javaobj import load
@@ -29,17 +28,6 @@ class OperationResponse:
     def __init__(self, code: int, body: Any = None):
         self.code = code
         self.body = body
-
-    def to_result_string(self) -> str:
-        sb = str(self.code)
-        if self.body is not None:
-            if isinstance(self.body, OperationResponse):
-                sb += "|3|" + self.body.to_result_string()
-            elif isinstance(self.body, str):
-                sb += "|1|" + self.body
-            else:
-                sb += "|2|" + self._response_to_string(self.body)
-        return sb
 
     @classmethod
     def from_string(cls, string: str) -> "OperationResponse":
@@ -88,14 +76,6 @@ class OperationResponse:
             sb += f"[{str(self.body)}]"
             return sb
         return sb
-
-    @staticmethod
-    def _response_to_string(obj: Any) -> str:
-        try:
-            serialized = pickle.dumps(obj)
-            return base64.b64encode(serialized).decode("utf-8")
-        except Exception as e:
-            raise RuntimeError(f"Serialization error: {e}")
 
     @staticmethod
     def _response_from_string(string: str) -> Any:
