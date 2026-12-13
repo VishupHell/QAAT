@@ -58,16 +58,16 @@ jobs:
         run: python ci/report.py run "6. bandit (уязвимости, src)" -- bandit -r src
 
       - name: Extra - vulture on tests
-        run: python ci/report.py run "Доп.: vulture (tests)" -- vulture tests
+        run: python ci/report.py run "Доп. — vulture (tests)" -- vulture tests
 
       - name: Extra - bandit on tests
-        run: python ci/report.py run "Доп.: bandit (tests)" -- bandit -r tests
+        run: python ci/report.py run "Доп. — bandit (tests)" -- bandit -r tests
 
       - name: Unit tests (pytest)
         run: python ci/report.py run "Unit-тесты (pytest)" -- pytest -v
 
       - name: Re-run early checks (black + flake8) after all steps
-        run: python ci/report.py run "Повторно: black + flake8 после всех шагов" -- sh -c "black --check src tests && flake8 src --extend-ignore=CCR001"
+        run: python ci/report.py run "Повторно — black + flake8 после всех шагов" -- sh -c "black --check src tests && flake8 src --extend-ignore=CCR001"
 
       # ---- Отчёт: формируется и при падении, чтобы было видно, где остановилась цепочка
       - name: Build markdown report

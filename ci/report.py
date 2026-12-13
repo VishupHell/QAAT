@@ -45,7 +45,7 @@ def run_step(title: str, command: list[str]) -> int:
 
 
 def _status(code: int) -> str:
-    return "✅ OK" if code == 0 else f"❌ FAIL ({code})"
+    return "OK" if code == 0 else f"FAIL ({code})"
 
 
 def finalize() -> int:

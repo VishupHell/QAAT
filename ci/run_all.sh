@@ -13,7 +13,7 @@ $R "3. flake8-cognitive-complexity" -- flake8 src --select=CCR001 --max-cognitiv
 $R "4. pyrefly (типизация)" -- pyrefly check
 $R "5. vulture (мёртвый код, src)" -- vulture src
 $R "6. bandit (уязвимости, src)" -- bandit -r src
-$R "Доп.: vulture (tests)" -- vulture tests
-$R "Доп.: bandit (tests)" -- bandit -r tests
+$R "Доп. — vulture (tests)" -- vulture tests
+$R "Доп. — bandit (tests)" -- bandit -r tests
 $R "Unit-тесты (pytest)" -- pytest -v ${PYTEST_ARGS:-}
-$R "Повторно: black + flake8 после всех шагов" -- sh -c "black --check src tests && flake8 src --extend-ignore=CCR001"
+$R "Повторно — black + flake8 после всех шагов" -- sh -c "black --check src tests && flake8 src --extend-ignore=CCR001"
